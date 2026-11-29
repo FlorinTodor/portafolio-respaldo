@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>&quot;FROM ubuntu:latest&quot; is going to break your project - Florin Todor</title><meta name="description" content="A web farm that worked in 2025 was returning 502 on half the requests a year later, without a line of code being touched. How I diagnosed it and how to avoid it."><meta name="author" content="Florin Emanuel Todor Gliga"><link rel="canonical" href="https://florintodor.dev/en/blog/from-ubuntu-latest-rompe-tu-proyecto/"><link rel="alternate" hreflang="es" href="https://florintodor.dev/blog/from-ubuntu-latest-rompe-tu-proyecto/"><link rel="alternate" hreflang="en" href="https://florintodor.dev/en/blog/from-ubuntu-latest-rompe-tu-proyecto/"><link rel="alternate" hreflang="x-default" href="https://florintodor.dev/blog/from-ubuntu-latest-rompe-tu-proyecto/"><link rel="alternate" type="application/rss+xml" title="Florin Todor's blog" href="https://florintodor.dev/en/rss.xml"><meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:site_name" content="Florin Emanuel Todor Gliga"><meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="es_ES"><meta property="og:title" content="&#34;FROM ubuntu:latest&#34; is going to break your project - Florin Todor"><meta property="og:description" content="A web farm that worked in 2025 was returning 502 on half the requests a year later, without a line of code being touched. How I diagnosed it and how to avoid it."><meta property="og:type" content="article"><meta property="article:published_time" content="2026-08-18T00:00:00.000Z"><meta property="article:author" content="Florin Emanuel Todor Gliga"><meta property="article:tag" content="Docker"><meta property="article:tag" content="Nginx"><meta property="article:tag" content="PHP"><meta property="article:tag" content="Reproducibility"><meta property="article:tag" content="DevOps"><meta property="og:url" content="https://florintodor.dev/en/blog/from-ubuntu-latest-rompe-tu-proyecto/"><meta property="og:image" content="https://florintodor.dev/img/og/en/blog/from-ubuntu-latest-rompe-tu-proyecto.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="&#34;FROM ubuntu:latest&#34; is going to break your project (just not today) - a post by Florin Emanuel Todor Gliga"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="&#34;FROM ubuntu:latest&#34; is going to break your project - Florin Todor"><meta name="twitter:description" content="A web farm that worked in 2025 was returning 502 on half the requests a year later, without a line of code being touched. How I diagnosed it and how to avoid it."><meta name="twitter:image" content="https://florintodor.dev/img/og/en/blog/from-ubuntu-latest-rompe-tu-proyecto.jpg"><meta name="twitter:image:alt" content="&#34;FROM ubuntu:latest&#34; is going to break your project (just not today) - a post by Florin Emanuel Todor Gliga"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://florintodor.dev/#persona","name":"Florin Emanuel Todor Gliga","givenName":"Florin","additionalName":"Emanuel","familyName":"Todor Gliga","alternateName":["Florín Emanuel Todor Gliga","Florin E. Todor Gliga","Florin Todor Gliga","Florin Todor","Florín Todor","Florin Emanuel Todor","Florin Emanuel Gliga","Florin Gliga"],"url":"https://florintodor.dev","mainEntityOfPage":{"@id":"https://florintodor.dev/#sitio"},"image":"https://florintodor.dev/img/florin-emanuel-todor-gliga.jpg","email":"mailto:florintodorgliga@gmail.com","jobTitle":"Computer Engineer","description":"Computer engineer: Python back-end development, Linux systems, cybersecurity and applied artificial intelligence. Creator of Radar España.","address":{"@type":"PostalAddress","addressLocality":"Motril","addressRegion":"Granada","addressCountry":"ES"},"worksFor":{"@type":"Organization","name":"Gestiona Sistemas"},"alumniOf":{"@type":"CollegeOrUniversity","name":"University of Granada","sameAs":"https://www.ugr.es/"},"knowsLanguage":["es","en"],"knowsAbout":["Linux","Docker","Cybersecurity","ModSecurity","OWASP","Nginx","HAProxy","Generative artificial intelligence","Neo4j","Knowledge graphs","ENS","NIS2","DORA","Python","C++","Node.js","Cloudflare","Open data"],"sameAs":["https://github.com/FlorinTodor","https://www.linkedin.com/in/florin-emanuel-todor-gliga/","https://x.com/Flo183021","https://www.instagram.com/florintodor_/"]},{"@type":"WebSite","@id":"https://florintodor.dev/#sitio","url":"https://florintodor.dev","name":"Florin Emanuel Todor Gliga","alternateName":"Florin Todor","inLanguage":["es-ES","en-GB"],"publisher":{"@id":"https://florintodor.dev/#persona"}},{"@type":"WebPage","@id":"https://florintodor.dev/en/blog/from-ubuntu-latest-rompe-tu-proyecto/#pagina","url":"https://florintodor.dev/en/blog/from-ubuntu-latest-rompe-tu-proyecto/","name":"\"FROM ubuntu:latest\" is going to break your project - Florin Todor","description":"A web farm that worked in 2025 was returning 502 on half the requests a year later, without a line of code being touched. How I diagnosed it and how to avoid it.","inLanguage":"en-GB","isPartOf":{"@id":"https://florintodor.dev/#sitio"},"about":{"@id":"https://florintodor.dev/#persona"}},{"@type":"BlogPosting","@id":"https://florintodor.dev/en/blog/from-ubuntu-latest-rompe-tu-proyecto/#articulo","headline":"\"FROM ubuntu:latest\" is going to break your project (just not today)","description":"A web farm that worked in 2025 was returning 502 on half the requests a year later, without a line of code being touched. How I diagnosed it and how to avoid it.","datePublished":"2026-08-18T00:00:00.000Z","inLanguage":"en-GB","keywords":["Docker","Nginx","PHP","Reproducibility","DevOps"],"image":"https://florintodor.dev/img/og/en/blog/from-ubuntu-latest-rompe-tu-proyecto.jpg","mainEntityOfPage":{"@id":"https://florintodor.dev/en/blog/from-ubuntu-latest-rompe-tu-proyecto/#pagina"},"author":{"@id":"https://florintodor.dev/#persona"},"publisher":{"@id":"https://florintodor.dev/#persona"}}]}</script><meta name="theme-color" content="#02162b"><!-- Google no puede usar un favicon en data:, tiene que ser un fichero que
+         pueda rastrear; por eso salía el icono genérico en los resultados.
+         Y lo descarta si no es un cuadrado múltiplo de 48 px, que es por lo que
+         seguía saliendo el globo con sólo el .ico de 32: de ahí el 96 y el 192.
+         Se regeneran con scripts/generar-iconos.py. --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon/96.png" type="image/png" sizes="96x96"><link rel="icon" href="/icon/192.png" type="image/png" sizes="192x192"><link rel="icon" href="/icon/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon/apple-touch.png"><link rel="manifest" href="/icon/site.webmanifest"><link rel="stylesheet" href="/_astro/_slug_.BjzxdgLK.css"></head> <body> <a class="saltar" href="#contenido">Skip to content</a> <header class="cabecera"> <div class="cabecera-caja"> <a class="marca" href="/en/">Florin <span>Todor</span></a> <nav id="menu"> <a href="/en/#sobre-mi">About</a>  <a href="/en/#experiencia">Experience</a> <a href="/en/#proyectos">Projects</a> <a href="/en/blog/">Blog</a> <a href="/en/#competencias">Skills</a> <a href="/en/#formacion">Education</a> <a href="/en/certificaciones/">Certifications</a> <a href="/en/#cv">CV</a> <a href="/en/#contacto">Contact</a> </nav>  <div class="idiomas" role="group" aria-label="Language"> <a class="bandera" href="/blog/from-ubuntu-latest-rompe-tu-proyecto/" hreflang="es" lang="es" aria-label="Español" title="Español"> <svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#c60b1e"/><rect y="4" width="24" height="8" fill="#ffc400"/></svg> </a><span class="bandera activa" aria-current="true" title="English"> <svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="9"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="14"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="8"/></svg> <span class="visualmente-oculto">English</span> </span> </div> <button class="menu-movil" id="abrir-menu" aria-label="Open menu" aria-expanded="false" aria-controls="menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </button> <a class="boton" href="/CV_Florin_Emanuel_Todor_Gliga_en.pdf" download> Download CV <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"> <path d="M12 3v13m0 0l-5-5m5 5l5-5M4 21h16" stroke-linecap="round" stroke-linejoin="round"></path> </svg> </a> </div> </header> <div class="disposicion sin-lateral">  <main class="contenido" id="contenido">  <article style="max-width:760px;margin:0 auto"> <a class="volver" href="/en/blog/">← All posts</a> <header class="cabecera-proyecto"> <h1>&quot;FROM ubuntu:latest&quot; is going to break your project (just not today)</h1> <div class="meta"> <span class="etiqueta verde">18 August 2026</span> <span class="etiqueta">6 min</span> <span class="etiqueta">Docker</span><span class="etiqueta">Nginx</span><span class="etiqueta">PHP</span><span class="etiqueta">Reproducibility</span><span class="etiqueta">DevOps</span> </div> <p class="resumen">A web farm that worked in 2025 was returning 502 on half the requests a year later, without a line of code being touched. How I diagnosed it and how to avoid it.</p> </header> <div class="prosa"> <p>A few days ago I brought back up an assignment I did for the High Performance Web Servers
+course: a farm of eight web servers (four Apache, four Nginx) behind a load balancer. It
+worked back then, I handed it in, and there it stayed.</p>
+<p>A year later I brought it up again, without touching a single line, and <strong>half the requests
+came back 502 Bad Gateway</strong>.</p>
+<h2 id="the-symptom">The symptom</h2>
+<p>The first thing was to look at how the balancer was spreading the load. Forty requests:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="console"><code><span class="line"><span style="color:#E1E4E8">$ </span><span style="color:#F97583">for</span><span style="color:#E1E4E8"> i </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> $(</span><span style="color:#B392F0">seq</span><span style="color:#79B8FF"> 1</span><span style="color:#79B8FF"> 40</span><span style="color:#E1E4E8">); </span><span style="color:#F97583">do</span><span style="color:#B392F0"> curl</span><span style="color:#79B8FF"> -s</span><span style="color:#79B8FF"> -o</span><span style="color:#9ECBFF"> /dev/null</span><span style="color:#79B8FF"> -w</span><span style="color:#9ECBFF"> '%{http_code}\n'</span><span style="color:#9ECBFF"> localhost:80</span><span style="color:#E1E4E8">; </span><span style="color:#F97583">done</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> sort</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> uniq</span><span style="color:#79B8FF"> -c</span></span>
+<span class="line"><span style="color:#79B8FF">     20 200</span></span>
+<span class="line"><span style="color:#79B8FF">     20 502</span></span></code></pre>
+<p>Exactly half. A 50% that clean already says a lot. If it were saturation or an intermittent
+fault the numbers would not come out so round, so the likely explanation was <strong>a fixed group
+of dead backends</strong> with the balancer still sending them requests anyway.</p>
+<p>I went backend by backend:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="console"><code><span class="line"><span style="color:#E1E4E8">$ </span><span style="color:#F97583">for</span><span style="color:#E1E4E8"> p </span><span style="color:#F97583">in</span><span style="color:#9ECBFF"> 8081</span><span style="color:#9ECBFF"> 8082</span><span style="color:#9ECBFF"> 8083</span><span style="color:#9ECBFF"> 8084</span><span style="color:#9ECBFF"> 8085</span><span style="color:#9ECBFF"> 8086</span><span style="color:#9ECBFF"> 8087</span><span style="color:#9ECBFF"> 8088</span><span style="color:#E1E4E8">; </span><span style="color:#F97583">do</span></span>
+<span class="line"><span style="color:#79B8FF">    printf ":%s %s\n" "$p" "$(curl -s -o /dev/null -w '%{http_code}' localhost:$p)"</span></span>
+<span class="line"><span style="color:#79B8FF">  done</span></span>
+<span class="line"><span style="color:#79B8FF">:8081 200    :8082 502    :8083 200    :8084 502</span></span>
+<span class="line"><span style="color:#79B8FF">:8085 200    :8086 502    :8087 200    :8088 502</span></span></code></pre>
+<p>Alternating. And from the <code>docker-compose.yml</code> I knew the even ones were the Nginx servers
+and the odd ones the Apache ones. <strong>All four Apache servers were serving; none of the four
+Nginx ones were.</strong></p>
+<h2 id="why-502-and-not-500">Why 502 and not 500</h2>
+<p>The status code already tells you where to look.</p>
+<p>A <strong>500</strong> means “I tried to run your application and it blew up”. A <strong>502</strong> means “I am a
+middleman and the one behind me is not answering”. Nginx does not execute PHP: it hands it
+to a separate process, PHP-FPM, over a Unix socket. If Nginx returns 502 on a request for a
+<code>.php</code> file, it almost always means <strong>it cannot find that socket</strong>.</p>
+<p>I checked the obvious thing first: that PHP-FPM was alive inside the container.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="console"><code><span class="line"><span style="color:#E1E4E8">$ docker exec web2 sh -c </span><span style="color:#9ECBFF">'ps aux | grep -c [p]hp-fpm'</span></span>
+<span class="line"><span style="color:#79B8FF">1</span></span></code></pre>
+<p>It was running. So the problem was not that PHP-FPM had died, but that <strong>Nginx was looking
+for it in the wrong place</strong>.</p>
+<h2 id="the-cause">The cause</h2>
+<p>The Nginx configuration had this line:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="nginx"><code><span class="line"><span style="color:#F97583">fastcgi_pass </span><span style="color:#E1E4E8">unix:/run/php/php8.3-fpm.sock;</span></span></code></pre>
+<p>And inside the container:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="console"><code><span class="line"><span style="color:#E1E4E8">$ docker exec web2 php -v</span></span>
+<span class="line"><span style="color:#79B8FF">PHP 8.5.4 (cli) (built: Jul 16 2026 18:56:38) (NTS)</span></span></code></pre>
+<p>There it is. The configuration looks for the <strong>PHP 8.3</strong> socket and the container has
+<strong>PHP 8.5</strong>, which creates <code>php8.5-fpm.sock</code>. Nginx knocks on a door that no longer exists,
+gets no answer and returns 502.</p>
+<p>So why did the PHP version change if the Dockerfile is the same? Because of its first line:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#F97583">FROM</span><span style="color:#E1E4E8"> ubuntu:latest</span></span>
+<span class="line"><span style="color:#F97583">RUN</span><span style="color:#E1E4E8"> apt-get install nginx php php-fpm ...</span></span></code></pre>
+<p><code>ubuntu:latest</code> is not a version: <strong>it is a moving pointer</strong>. When I built the image it
+pointed at Ubuntu 24.04, whose repositories shipped PHP 8.3, and everything lined up.
+Rebuilding it a year later, <code>latest</code> already pointed at a different Ubuntu release with PHP
+8.5. And <code>php-fpm</code> is not a version either: it installs whichever one happens to be current.</p>
+<p>In other words I had two moving references that happened to agree at the moment I wrote the
+configuration. As soon as one of them changed, it stopped working.</p>
+<h2 id="the-fix">The fix</h2>
+<p>Pin the base image:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="diff"><code><span class="line"><span style="color:#FDAEB7"><span style="user-select: none;">-</span> FROM ubuntu:latest</span></span>
+<span class="line"><span style="color:#85E89D"><span style="user-select: none;">+</span> FROM ubuntu:24.04</span></span></code></pre>
+<p>Rebuild and check:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="console"><code><span class="line"><span style="color:#E1E4E8">$ </span><span style="color:#F97583">for</span><span style="color:#E1E4E8"> p </span><span style="color:#F97583">in</span><span style="color:#9ECBFF"> 8081</span><span style="color:#9ECBFF"> 8082</span><span style="color:#9ECBFF"> 8083</span><span style="color:#9ECBFF"> 8084</span><span style="color:#9ECBFF"> 8085</span><span style="color:#9ECBFF"> 8086</span><span style="color:#9ECBFF"> 8087</span><span style="color:#9ECBFF"> 8088</span><span style="color:#E1E4E8">; </span><span style="color:#F97583">do</span><span style="color:#79B8FF"> ...</span><span style="color:#9ECBFF"> done</span></span>
+<span class="line"><span style="color:#79B8FF">:8081 200    :8082 200    :8083 200    :8084 200</span></span>
+<span class="line"><span style="color:#79B8FF">:8085 200    :8086 200    :8087 200    :8088 200</span></span></code></pre>
+<p>And the balancer spreading the load as it should, forty-eight requests across eight servers:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="console"><code><span class="line"><span style="color:#79B8FF">      6 192.168.10.2   (web1 · Apache)</span></span>
+<span class="line"><span style="color:#79B8FF">      6 192.168.10.3   (web2 · Nginx)</span></span>
+<span class="line"><span style="color:#79B8FF">      6 192.168.10.4   (web3 · Apache)</span></span>
+<span class="line"><span style="color:#79B8FF">      6 192.168.10.5   (web4 · Nginx)</span></span>
+<span class="line"><span style="color:#79B8FF">      6 192.168.10.6   (web5 · Apache)</span></span>
+<span class="line"><span style="color:#79B8FF">      6 192.168.10.7   (web6 · Nginx)</span></span>
+<span class="line"><span style="color:#79B8FF">      6 192.168.10.8   (web7 · Apache)</span></span>
+<span class="line"><span style="color:#79B8FF">      6 192.168.10.9   (web8 · Nginx)</span></span></code></pre>
+<p>Six each, which is what you expect from a round robin.</p>
+<h2 id="what-i-take-from-this">What I take from this</h2>
+<p>Pinning the version is the fix, but what interests me is something else: a project working
+today does not mean it can be rebuilt tomorrow. They are two different things and they are
+easy to confuse, because while nothing changes they look identical.</p>
+<p>My assignment worked when I handed it in, but it depended on two moving references
+continuing to agree, and nobody guarantees that. The fault was there from the start; it just
+took a year to show up.</p>
+<p>In a portfolio this stings in particular. If somebody clones your repository to take a look
+and gets a 502, the normal reaction is not to sit down and investigate why.</p>
+<p>Three things I am going to do from now on:</p>
+<p><strong>Pin the versions.</strong> <code>ubuntu:24.04</code> instead of <code>ubuntu:latest</code>. If you need a stronger
+guarantee, the digest (<code>ubuntu@sha256:...</code>) is fully immutable.</p>
+<p><strong>Leave no implicit versions.</strong> <code>apt-get install php-fpm</code> installs whatever is current at
+that moment. If the configuration mentions <code>php8.3</code>, you have to install <code>php8.3-fpm</code>
+explicitly so that the two halves agree.</p>
+<p><strong>Rebuild every now and then.</strong> A <code>docker compose build --no-cache</code> every few months warns
+you about this kind of thing while you still remember how the project worked.</p>
+<hr>
+<p><em>This came up while preparing the videos for this portfolio. The web farm is at
+<a href="/en/proyectos/granja-web/">High performance web farm</a>, with the comparison of the four
+load balancers.</em></p> </div> <hr class="punteado" style="margin:2.5rem 0"> <p style="color:var(--texto-suave);font-size:.92rem"> Written by <strong>Florin Emanuel Todor Gliga</strong>. If it helped, or you want to add something, <a href="mailto:florintodorgliga@gmail.com">email me</a>. </p> </article>  </main> </div> <footer class="pie-pagina"> <div class="envoltorio"> <p>
+© 2026 Florin Emanuel Todor Gliga · Motril, Granada ·
+<a href="mailto:florintodorgliga@gmail.com">florintodorgliga@gmail.com</a> </p> <p>Built with Astro and published on Cloudflare.</p> </div> </footer> <script>
+      // Menú desplegable en pantallas estrechas.
+      const boton = document.getElementById('abrir-menu');
+      const menu = document.getElementById('menu');
+      const alternar = (abierto) => {
+        menu.classList.toggle('abierto', abierto);
+        boton.setAttribute('aria-expanded', String(abierto));
+      };
+      boton.addEventListener('click', () => alternar(!menu.classList.contains('abierto')));
+      // Al pulsar un enlace se cierra, o el destino queda tapado por el propio menú.
+      menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => alternar(false)));
+      document.addEventListener('click', (e) => {
+        if (menu.classList.contains('abierto') && !menu.contains(e.target) && !boton.contains(e.target)) alternar(false);
+      });
+      document.addEventListener('keydown', (e) => e.key === 'Escape' && alternar(false));
+    </script>  <script>
+        (() => {
+          if (navigator.webdriver) return;
+          const enviar = (datos) => {
+            try {
+              const cuerpo = new Blob([JSON.stringify(datos)], { type: 'text/plain' });
+              if (!navigator.sendBeacon('/_v', cuerpo)) fetch('/_v', { method: 'POST', body: cuerpo, keepalive: true }).catch(() => {});
+            } catch {}
+          };
+          const vista = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now();
+          const q = new URLSearchParams(location.search);
+          const pagina = (so) => enviar({
+            t: 'p', v: vista, r: location.pathname, ti: document.title, ref: document.referrer,
+            c: q.get('utm_source') || q.get('ref') || '', w: screen.width, h: screen.height,
+            d: devicePixelRatio, br: !!navigator.brave, so,
+          });
+          // Chrome congela "Windows 10" y "Android 10" en el User-Agent; la versión real va aquí.
+          const ua = navigator.userAgentData;
+          if (ua && ua.getHighEntropyValues) {
+            ua.getHighEntropyValues(['platformVersion'])
+              .then((x) => pagina({ p: x.platform, v: x.platformVersion }), () => pagina());
+          } else {
+            pagina();
+          }
+          let desde = document.visibilityState === 'visible' ? performance.now() : null;
+          let acumulado = 0;
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+              if (desde !== null) acumulado += performance.now() - desde;
+              desde = null;
+              enviar({ t: 's', v: vista, s: Math.round(acumulado / 1000) });
+            } else {
+              desde = performance.now();
+            }
+          });
+          document.addEventListener('click', (e) => {
+            const a = e.target.closest && e.target.closest('a[href]');
+            if (!a) return;
+            const href = a.getAttribute('href');
+            const tipo = href.startsWith('mailto:') ? 'correo' : href.includes('linkedin.com') ? 'linkedin'
+              : href.includes('github.com') ? 'github' : null;
+            if (tipo) enviar({ t: 'e', e: tipo, r: location.pathname, href });
+          });
+        })();
+      </script> </body> </html>

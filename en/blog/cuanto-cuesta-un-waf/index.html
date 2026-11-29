@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What a ModSecurity WAF costs, measured - Florin Todor</title><meta name="description" content="I measured an application with and without a WAF (ModSecurity and the OWASP CRS) in four scenarios. How much of the cost is the WAF, how much is the configuration, and a false positive at paranoia level 4."><meta name="author" content="Florin Emanuel Todor Gliga"><link rel="canonical" href="https://florintodor.dev/en/blog/cuanto-cuesta-un-waf/"><link rel="alternate" hreflang="es" href="https://florintodor.dev/blog/cuanto-cuesta-un-waf/"><link rel="alternate" hreflang="en" href="https://florintodor.dev/en/blog/cuanto-cuesta-un-waf/"><link rel="alternate" hreflang="x-default" href="https://florintodor.dev/blog/cuanto-cuesta-un-waf/"><link rel="alternate" type="application/rss+xml" title="Florin Todor's blog" href="https://florintodor.dev/en/rss.xml"><meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:site_name" content="Florin Emanuel Todor Gliga"><meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="es_ES"><meta property="og:title" content="What a ModSecurity WAF costs, measured - Florin Todor"><meta property="og:description" content="I measured an application with and without a WAF (ModSecurity and the OWASP CRS) in four scenarios. How much of the cost is the WAF, how much is the configuration, and a false positive at paranoia level 4."><meta property="og:type" content="article"><meta property="article:published_time" content="2026-09-23T00:00:00.000Z"><meta property="article:author" content="Florin Emanuel Todor Gliga"><meta property="article:tag" content="ModSecurity"><meta property="article:tag" content="OWASP CRS"><meta property="article:tag" content="Nginx"><meta property="article:tag" content="Performance"><meta property="article:tag" content="Cybersecurity"><meta property="og:url" content="https://florintodor.dev/en/blog/cuanto-cuesta-un-waf/"><meta property="og:image" content="https://florintodor.dev/img/og/en/blog/cuanto-cuesta-un-waf.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="What it costs to put ModSecurity in front of an application - a post by Florin Emanuel Todor Gliga"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="What a ModSecurity WAF costs, measured - Florin Todor"><meta name="twitter:description" content="I measured an application with and without a WAF (ModSecurity and the OWASP CRS) in four scenarios. How much of the cost is the WAF, how much is the configuration, and a false positive at paranoia level 4."><meta name="twitter:image" content="https://florintodor.dev/img/og/en/blog/cuanto-cuesta-un-waf.jpg"><meta name="twitter:image:alt" content="What it costs to put ModSecurity in front of an application - a post by Florin Emanuel Todor Gliga"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://florintodor.dev/#persona","name":"Florin Emanuel Todor Gliga","givenName":"Florin","additionalName":"Emanuel","familyName":"Todor Gliga","alternateName":["Florín Emanuel Todor Gliga","Florin E. Todor Gliga","Florin Todor Gliga","Florin Todor","Florín Todor","Florin Emanuel Todor","Florin Emanuel Gliga","Florin Gliga"],"url":"https://florintodor.dev","mainEntityOfPage":{"@id":"https://florintodor.dev/#sitio"},"image":"https://florintodor.dev/img/florin-emanuel-todor-gliga.jpg","email":"mailto:florintodorgliga@gmail.com","jobTitle":"Computer Engineer","description":"Computer engineer: Python back-end development, Linux systems, cybersecurity and applied artificial intelligence. Creator of Radar España.","address":{"@type":"PostalAddress","addressLocality":"Motril","addressRegion":"Granada","addressCountry":"ES"},"worksFor":{"@type":"Organization","name":"Gestiona Sistemas"},"alumniOf":{"@type":"CollegeOrUniversity","name":"University of Granada","sameAs":"https://www.ugr.es/"},"knowsLanguage":["es","en"],"knowsAbout":["Linux","Docker","Cybersecurity","ModSecurity","OWASP","Nginx","HAProxy","Generative artificial intelligence","Neo4j","Knowledge graphs","ENS","NIS2","DORA","Python","C++","Node.js","Cloudflare","Open data"],"sameAs":["https://github.com/FlorinTodor","https://www.linkedin.com/in/florin-emanuel-todor-gliga/","https://x.com/Flo183021","https://www.instagram.com/florintodor_/"]},{"@type":"WebSite","@id":"https://florintodor.dev/#sitio","url":"https://florintodor.dev","name":"Florin Emanuel Todor Gliga","alternateName":"Florin Todor","inLanguage":["es-ES","en-GB"],"publisher":{"@id":"https://florintodor.dev/#persona"}},{"@type":"WebPage","@id":"https://florintodor.dev/en/blog/cuanto-cuesta-un-waf/#pagina","url":"https://florintodor.dev/en/blog/cuanto-cuesta-un-waf/","name":"What a ModSecurity WAF costs, measured - Florin Todor","description":"I measured an application with and without a WAF (ModSecurity and the OWASP CRS) in four scenarios. How much of the cost is the WAF, how much is the configuration, and a false positive at paranoia level 4.","inLanguage":"en-GB","isPartOf":{"@id":"https://florintodor.dev/#sitio"},"about":{"@id":"https://florintodor.dev/#persona"}},{"@type":"BlogPosting","@id":"https://florintodor.dev/en/blog/cuanto-cuesta-un-waf/#articulo","headline":"What it costs to put ModSecurity in front of an application","description":"I measured an application with and without a WAF (ModSecurity and the OWASP CRS) in four scenarios. How much of the cost is the WAF, how much is the configuration, and a false positive at paranoia level 4.","datePublished":"2026-09-23T00:00:00.000Z","inLanguage":"en-GB","keywords":["ModSecurity","OWASP CRS","Nginx","Performance","Cybersecurity"],"image":"https://florintodor.dev/img/og/en/blog/cuanto-cuesta-un-waf.jpg","mainEntityOfPage":{"@id":"https://florintodor.dev/en/blog/cuanto-cuesta-un-waf/#pagina"},"author":{"@id":"https://florintodor.dev/#persona"},"publisher":{"@id":"https://florintodor.dev/#persona"}}]}</script><meta name="theme-color" content="#02162b"><!-- Google no puede usar un favicon en data:, tiene que ser un fichero que
+         pueda rastrear; por eso salía el icono genérico en los resultados.
+         Y lo descarta si no es un cuadrado múltiplo de 48 px, que es por lo que
+         seguía saliendo el globo con sólo el .ico de 32: de ahí el 96 y el 192.
+         Se regeneran con scripts/generar-iconos.py. --><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon/96.png" type="image/png" sizes="96x96"><link rel="icon" href="/icon/192.png" type="image/png" sizes="192x192"><link rel="icon" href="/icon/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon/apple-touch.png"><link rel="manifest" href="/icon/site.webmanifest"><link rel="stylesheet" href="/_astro/_slug_.BjzxdgLK.css"></head> <body> <a class="saltar" href="#contenido">Skip to content</a> <header class="cabecera"> <div class="cabecera-caja"> <a class="marca" href="/en/">Florin <span>Todor</span></a> <nav id="menu"> <a href="/en/#sobre-mi">About</a>  <a href="/en/#experiencia">Experience</a> <a href="/en/#proyectos">Projects</a> <a href="/en/blog/">Blog</a> <a href="/en/#competencias">Skills</a> <a href="/en/#formacion">Education</a> <a href="/en/certificaciones/">Certifications</a> <a href="/en/#cv">CV</a> <a href="/en/#contacto">Contact</a> </nav>  <div class="idiomas" role="group" aria-label="Language"> <a class="bandera" href="/blog/cuanto-cuesta-un-waf/" hreflang="es" lang="es" aria-label="Español" title="Español"> <svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#c60b1e"/><rect y="4" width="24" height="8" fill="#ffc400"/></svg> </a><span class="bandera activa" aria-current="true" title="English"> <svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="9"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="14"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="8"/></svg> <span class="visualmente-oculto">English</span> </span> </div> <button class="menu-movil" id="abrir-menu" aria-label="Open menu" aria-expanded="false" aria-controls="menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </button> <a class="boton" href="/CV_Florin_Emanuel_Todor_Gliga_en.pdf" download> Download CV <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"> <path d="M12 3v13m0 0l-5-5m5 5l5-5M4 21h16" stroke-linecap="round" stroke-linejoin="round"></path> </svg> </a> </div> </header> <div class="disposicion sin-lateral">  <main class="contenido" id="contenido">  <article style="max-width:760px;margin:0 auto"> <a class="volver" href="/en/blog/">← All posts</a> <header class="cabecera-proyecto"> <h1>What it costs to put ModSecurity in front of an application</h1> <div class="meta"> <span class="etiqueta verde">23 September 2026</span> <span class="etiqueta">7 min</span> <span class="etiqueta">ModSecurity</span><span class="etiqueta">OWASP CRS</span><span class="etiqueta">Nginx</span><span class="etiqueta">Performance</span><span class="etiqueta">Cybersecurity</span> </div> <p class="resumen">I measured an application with and without a WAF (ModSecurity and the OWASP CRS) in four scenarios. How much of the cost is the WAF, how much is the configuration, and a false positive at paranoia level 4.</p> </header> <div class="prosa"> <p>For the High Performance Web Servers course I set up a WAF: Nginx with ModSecurity and
+the OWASP Core Rule Set, in front of OWASP Juice Shop, a shop that is vulnerable on
+purpose. On the project page I wrote that the WAF brought throughput down from 2,586 to
+1,663 requests per second, 36 % less.</p>
+<p>That figure has a problem. It mixes three things: the cost of putting a proxy in the
+middle, the cost of ModSecurity and the cost of how I left it configured. So I measured it
+again, separating each part.</p>
+<h2 id="the-setup">The setup</h2>
+<p>Everything runs locally with Docker, on a laptop with a Ryzen 9 5900HX:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>ab  →  Nginx 1.25.5 + ModSecurity 3.0.12 + CRS 3.3.5  →  Juice Shop 20.2.0</span></span></code></pre>
+<p>Going through the repository history I found something I had forgotten. The first commit
+had the CRS at paranoia level 1 and the audit log set to <code>RelevantOnly</code>, which only keeps
+suspicious requests. Three hours later, while testing, I changed it to this:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="apache"><code><span class="line"><span style="color:#E1E4E8">setvar:tx.paranoia_level=</span><span style="color:#79B8FF">4</span></span>
+<span class="line"><span style="color:#E1E4E8">SecAuditEngine </span><span style="color:#B392F0">On</span><span style="color:#E1E4E8"> # &#x3C;--- CAMBIO: Forzar logging de TODO</span></span>
+<span class="line"><span style="color:#E1E4E8">SecDebugLogLevel </span><span style="color:#79B8FF">3</span></span></code></pre>
+<p>Paranoia level 4 is the strictest one in the CRS. <code>SecAuditEngine On</code> writes every request
+and every response to disk. I set it to see what was going on and it stayed like that in
+the repository. The measurement on the project page was most likely taken with this
+configuration.</p>
+<p>For this test I measured four scenarios:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>Scenario</th></tr></thead><tbody><tr><td>a</td><td>Juice Shop directly, nothing in front</td></tr><tr><td>b</td><td>Nginx as a proxy, with <code>modsecurity off</code></td></tr><tr><td>c</td><td>The WAF as it is in the repository (paranoia 4, audit everything)</td></tr><tr><td>d</td><td>The WAF at paranoia 1 with <code>RelevantOnly</code> auditing</td></tr></tbody></table>
+<p>Each scenario is 5,000 requests at a concurrency of 10, three rounds alternating the
+scenarios, and a 500-request warm-up before each measurement.</p>
+<h2 id="first-check-that-it-blocks">First, check that it blocks</h2>
+<p>Before measuring what it costs you have to check that it does something. These are the
+status codes the WAF returns for several attacks, with the CRS rules that fire:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Request</th><th>Direct</th><th>WAF</th><th>Rules at paranoia 1</th></tr></thead><tbody><tr><td><code>q=apple'))--</code> (SQLi)</td><td>200</td><td>403</td><td>942100</td></tr><tr><td><code>q=' OR 1=1--</code> (SQLi)</td><td>500</td><td>403</td><td>942100</td></tr><tr><td><code>q=&#x3C;script>alert(1)&#x3C;/script></code></td><td>200</td><td>403</td><td>941100, 941110, 941160</td></tr><tr><td><code>q=&#x3C;iframe src="javascript:..."></code></td><td>200</td><td>403</td><td>941100, 941140, 941160, 941170, 941210</td></tr><tr><td><code>q=../../../etc/passwd</code></td><td>200</td><td>403</td><td>930100, 930110, 930120, 932160</td></tr><tr><td><code>q=a;cat /etc/passwd</code></td><td>200</td><td>403</td><td>930120, 932100, 932160</td></tr></tbody></table>
+<p>The 500 in the second row comes from Juice Shop, which breaks on the quote. At paranoia 4
+quite a few more rules fire on each attack, but the outcome is the same: they all end in
+403. With this application, paranoia 1 already stops everything I tried.</p>
+<h2 id="the-first-measurement-showed-nothing">The first measurement showed nothing</h2>
+<p>I started with the product search, <code>/rest/products/search?q=apple</code>:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="console"><code><span class="line"><span style="color:#E1E4E8">$ ab -n 5000 -c 10 </span><span style="color:#9ECBFF">'http://127.0.0.1:3001/rest/products/search?q=apple'</span></span>
+<span class="line"><span style="color:#79B8FF">Complete requests:      5000</span></span>
+<span class="line"><span style="color:#79B8FF">Failed requests:        0</span></span>
+<span class="line"><span style="color:#79B8FF">Requests per second:    113.82 [#/sec] (mean)</span></span>
+<span class="line"><span style="color:#79B8FF">Time per request:       87.855 [ms] (mean)</span></span></code></pre>
+<p>About 100 requests per second with nothing in front. With the WAF, the same:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Scenario</th><th>Rounds (req/s)</th><th>Median</th></tr></thead><tbody><tr><td>a. Direct</td><td>91.7 · 113.8 · 105.7</td><td>106</td></tr><tr><td>b. Proxy</td><td>101.8 · 113.2 · 113.2</td><td>113</td></tr><tr><td>c. Repo (PL4)</td><td>101.4 · 100.6 · 82.9</td><td>101</td></tr><tr><td>d. PL1</td><td>99.0 · 102.4 · 93.0</td><td>99</td></tr></tbody></table>
+<p>The proxy comes out ahead of the direct run, so the differences are noise. Juice Shop
+takes about 90 ms to answer that search and the WAF adds one or two, which get lost in
+there. To see what the WAF costs I needed a backend that answers fast.</p>
+<h2 id="against-a-static-file">Against a static file</h2>
+<p>I repeated the three rounds against <code>/assets/public/favicon_js.ico</code>, a 15 KB icon that
+Juice Shop serves without touching the database:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="console"><code><span class="line"><span style="color:#E1E4E8">$ ab -n 5000 -c 10 -H </span><span style="color:#9ECBFF">'Host: localhost'</span><span style="color:#9ECBFF"> 'http://127.0.0.1:8080/assets/public/favicon_js.ico'</span></span></code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Scenario</th><th>Rounds (req/s)</th><th>Median</th><th>ms per request</th></tr></thead><tbody><tr><td>a. Direct</td><td>3,145 · 3,366 · 3,899</td><td>3,366</td><td>2.97</td></tr><tr><td>b. Proxy</td><td>2,485 · 3,388 · 3,660</td><td>3,388</td><td>2.95</td></tr><tr><td>c. Repo (PL4)</td><td>1,875 · 2,480 · 2,482</td><td>2,480</td><td>4.03</td></tr><tr><td>d. PL1</td><td>2,794 · 2,775 · 2,791</td><td>2,791</td><td>3.58</td></tr></tbody></table>
+<p>The first round is lower in almost every scenario. I take it as the system warming up and
+go with the median.</p>
+<p>Nginx as a proxy costs nothing measurable here. The WAF as I left it goes from 3,388 to
+2,480 requests per second, 27 % less, and adds 1.1 ms to each request. At paranoia 1,
+auditing only suspicious requests, the drop is 18 % and 0.6 ms.</p>
+<p>Scenario d changes two things at once, the paranoia level and the auditing, so with this
+data I can’t split the difference between them. What I do know is that the debug log
+played no part: <code>debug.log</code> stayed empty through every test, despite level 3.</p>
+<h2 id="the-audit-log">The audit log</h2>
+<p>With <code>SecAuditEngine On</code> every request is written in full to <code>audit.log</code>. After each batch
+of 5,000 requests:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Path</th><th>Log size</th><th>Per request</th></tr></thead><tbody><tr><td>Search</td><td>7.6 MB</td><td>1.5 KB</td></tr><tr><td>Icon</td><td>4.4 MB</td><td>884 B</td></tr></tbody></table>
+<p>In neither case is the response body stored, because the configuration only does that
+for HTML, XML and plain text. The search takes more space because each entry also carries
+a warning from a rule, which I explain below.</p>
+<p>At the rate the WAF sustains with the icon that is about 2 MB per second, close to
+900 MB per million requests. In production that file would need rotating, or the auditing
+left at <code>RelevantOnly</code>.</p>
+<p>This is where I got a surprise. In the first batch, scenario d also wrote 7.6 MB, as if it
+were auditing everything. The reason:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>[id "920350"] [msg "Host header is a numeric IP address"] [data "127.0.0.1:8080"]</span></span></code></pre>
+<p>I was hitting <code>127.0.0.1</code>, and the CRS flags any request whose <code>Host</code> is an IP address.
+It doesn’t block it, because that only adds 3 of the 5 points needed, but <code>RelevantOnly</code>
+keeps it. That’s why in the icon batch I sent <code>Host: localhost</code> in all four scenarios. With
+that, the log for d stayed at zero. A browser sends the domain name, so in normal use this
+wouldn’t happen.</p>
+<h2 id="a-false-positive-at-paranoia-4">A false positive at paranoia 4</h2>
+<p>Trying normal requests, this turned up:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="console"><code><span class="line"><span style="color:#E1E4E8">$ curl -s -o /dev/null -w </span><span style="color:#9ECBFF">'%{http_code}\n'</span><span style="color:#9ECBFF"> 'http://localhost:8080/rest/products/search?q=apple%20juice'</span></span>
+<span class="line"><span style="color:#79B8FF">403</span></span></code></pre>
+<p>Searching for “apple juice” in a juice shop returns 403. The rule is 920273:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>[id "920273"] [msg "Invalid character in request (outside of very strict set)"]</span></span>
+<span class="line"><span>Inbound Anomaly Score Exceeded (Total Score: 5)</span></span></code></pre>
+<p>At paranoia 4 the CRS only accepts a very small character set, and the space isn’t in it.
+At paranoia 1 the same search returns 200. This is the kind of rule that, at paranoia 4,
+forces you to write exclusions for every free-text field in the application.</p>
+<h2 id="what-i-take-from-this">What I take from this</h2>
+<p>The figure on the project page mixed the WAF with a testing configuration. With the
+default configuration the cost drops quite a bit, and it still blocks the attacks I tried.</p>
+<p>To measure what a WAF costs you want a fast backend, because with a slow one the cost gets
+lost in the noise. It also means that with a backend taking 90 ms per request, users won’t
+notice 1 ms more.</p>
+<p>And paranoia 4 has a cost that <code>ab</code> doesn’t show. It blocks legitimate searches and you
+have to maintain a list of exclusions. For an application like this one I would stay at
+paranoia 1 and raise the level only on the routes that justify it.</p>
+<hr>
+<p><em>The project is at <a href="/en/proyectos/waf-modsecurity/">WAF with ModSecurity and the OWASP CRS on
+Docker</a>. The original measurement on the project page
+(2,586 → 1,663 req/s): I didn’t record which path or parameters it used, so its numbers
+can’t be compared directly with the ones here.</em></p> </div> <hr class="punteado" style="margin:2.5rem 0"> <p style="color:var(--texto-suave);font-size:.92rem"> Written by <strong>Florin Emanuel Todor Gliga</strong>. If it helped, or you want to add something, <a href="mailto:florintodorgliga@gmail.com">email me</a>. </p> </article>  </main> </div> <footer class="pie-pagina"> <div class="envoltorio"> <p>
+© 2026 Florin Emanuel Todor Gliga · Motril, Granada ·
+<a href="mailto:florintodorgliga@gmail.com">florintodorgliga@gmail.com</a> </p> <p>Built with Astro and published on Cloudflare.</p> </div> </footer> <script>
+      // Menú desplegable en pantallas estrechas.
+      const boton = document.getElementById('abrir-menu');
+      const menu = document.getElementById('menu');
+      const alternar = (abierto) => {
+        menu.classList.toggle('abierto', abierto);
+        boton.setAttribute('aria-expanded', String(abierto));
+      };
+      boton.addEventListener('click', () => alternar(!menu.classList.contains('abierto')));
+      // Al pulsar un enlace se cierra, o el destino queda tapado por el propio menú.
+      menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => alternar(false)));
+      document.addEventListener('click', (e) => {
+        if (menu.classList.contains('abierto') && !menu.contains(e.target) && !boton.contains(e.target)) alternar(false);
+      });
+      document.addEventListener('keydown', (e) => e.key === 'Escape' && alternar(false));
+    </script>  <script>
+        (() => {
+          if (navigator.webdriver) return;
+          const enviar = (datos) => {
+            try {
+              const cuerpo = new Blob([JSON.stringify(datos)], { type: 'text/plain' });
+              if (!navigator.sendBeacon('/_v', cuerpo)) fetch('/_v', { method: 'POST', body: cuerpo, keepalive: true }).catch(() => {});
+            } catch {}
+          };
+          const vista = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now();
+          const q = new URLSearchParams(location.search);
+          const pagina = (so) => enviar({
+            t: 'p', v: vista, r: location.pathname, ti: document.title, ref: document.referrer,
+            c: q.get('utm_source') || q.get('ref') || '', w: screen.width, h: screen.height,
+            d: devicePixelRatio, br: !!navigator.brave, so,
+          });
+          // Chrome congela "Windows 10" y "Android 10" en el User-Agent; la versión real va aquí.
+          const ua = navigator.userAgentData;
+          if (ua && ua.getHighEntropyValues) {
+            ua.getHighEntropyValues(['platformVersion'])
+              .then((x) => pagina({ p: x.platform, v: x.platformVersion }), () => pagina());
+          } else {
+            pagina();
+          }
+          let desde = document.visibilityState === 'visible' ? performance.now() : null;
+          let acumulado = 0;
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+              if (desde !== null) acumulado += performance.now() - desde;
+              desde = null;
+              enviar({ t: 's', v: vista, s: Math.round(acumulado / 1000) });
+            } else {
+              desde = performance.now();
+            }
+          });
+          document.addEventListener('click', (e) => {
+            const a = e.target.closest && e.target.closest('a[href]');
+            if (!a) return;
+            const href = a.getAttribute('href');
+            const tipo = href.startsWith('mailto:') ? 'correo' : href.includes('linkedin.com') ? 'linkedin'
+              : href.includes('github.com') ? 'github' : null;
+            if (tipo) enviar({ t: 'e', e: tipo, r: location.pathname, href });
+          });
+        })();
+      </script> </body> </html>
