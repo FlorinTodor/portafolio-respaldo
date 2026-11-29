@@ -1,0 +1,29 @@
+name: Certificado de florintodor.dev
+
+# GitHub sólo emite y renueva el certificado de florintodor.dev mientras el
+# dominio apunta aquí (los fines de semana, ver el README). Si caduca, la copia
+# daría error de certificado justo cuando hace falta: esto falla antes, y GitHub
+# avisa por correo.
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  pages: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aprobado y con más de 20 días por delante
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.https_certificate' > certificado.json
+          cat certificado.json
+          jq -e '.state == "approved"' certificado.json > /dev/null || { echo "::error::El certificado no está aprobado"; exit 1; }
+          caduca=$(jq -r '.expires_at' certificado.json)
+          dias=$(( ( $(date -d "$caduca" +%s) - $(date +%s) ) / 86400 ))
+          echo "Caduca el $caduca (quedan $dias días)"
+          [ "$dias" -ge 20 ] || { echo "::error::Quedan $dias días de certificado"; exit 1; }
